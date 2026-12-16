@@ -44,13 +44,13 @@ Mỗi quyết định một gạch đầu dòng, ghi kèm nguồn trong ngoặc 
 
 ## 4. Lập plan
 
-- Tên tệp plan: ...
-- `node check.mjs plan <tệp plan>`: ...
-- Điều thấy khi đọc plan (task nào to, task nào thiếu lệnh kiểm, đã xử lý thế nào): ...
+- Tên tệp plan: `docs/plans/task-search-filter.md`
+- `node check.mjs plan <tệp plan>`: Kết quả: 7/7 mục đạt (4 task, 20/20 tiêu chí của spec có lệnh kiểm trong plan).
+- Điều thấy khi đọc plan (task nào to, task nào thiếu lệnh kiểm, đã xử lý thế nào): Plan chia hợp lý thành 4 task theo đúng thứ tự phụ thuộc (Task 1 chuẩn hóa chữ và parse tham số, Task 2 hàm lọc, Task 3 nối vào `handleListTasks` và cập nhật `docs/api.md`, Task 4 viết test mới), không có task nào ôm cả tính năng hay viết sẵn thân hàm. Lần đọc đầu thấy Task 3 thiếu lệnh kiểm cho trường hợp `q=   ` và `assignee_id=&due_from=&due_to=`, mình đã tự bổ sung trực tiếp hai dòng `Run:`/`Expected:` vào Task 3 và kiểm lại `check.mjs plan` đạt 7/7.
 
 ## 5. Số liệu
 
 | Phần | Lượt gửi cho agent | Lần từ chối xin quyền | Agent có sửa src/ hay test/ không |
 |---|---|---|---|
-| Brainstorm | ... | ... | ... |
-| Plan | ... | ... | ... |
+| Brainstorm | 8 | 0 | Không |
+| Plan | 1 | 0 | Không |
