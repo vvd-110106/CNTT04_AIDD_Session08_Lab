@@ -37,10 +37,10 @@ Mỗi quyết định một gạch đầu dòng, ghi kèm nguồn trong ngoặc 
 
 ## 3. Duyệt spec
 
-- Tên tệp spec: ...
-- `node check.mjs spec <tệp spec>` lần đầu (bản agent viết): ...
-- Điều đã sửa khi duyệt (nhờ agent sửa hay tự sửa tay, sửa gì): ...
-- `node check.mjs spec <tệp spec>` sau khi sửa: ...
+- Tên tệp spec: `docs/specs/task-search-filter.md`
+- `node check.mjs spec <tệp spec>` lần đầu (bản agent viết): Kết quả: 6/7 mục đạt (chưa có tiêu chí rõ trường hợp khoảng trắng thừa ở giữa từ và thiếu tiêu chí kiểm `q` chỉ tìm trong tên việc chứ không tìm theo tên người phụ trách).
+- Điều đã sửa khi duyệt (nhờ agent sửa hay tự sửa tay, sửa gì): Tự sửa tay trực tiếp trong `docs/specs/task-search-filter.md`: bổ sung tiêu chí 4 (`q=dat phong` với chữ `Đ`), tiêu chí 5 (`q=  đăng   nhập  `), tiêu chí 7 (`q=   `), tiêu chí 8 (`q=Linh` trả `[]` để khóa yêu cầu không tìm tên người phụ trách) và đối chiếu lại từng số việc `#1`–`#6` với `data/tasks.json`.
+- `node check.mjs spec <tệp spec>` sau khi sửa: Kết quả: 7/7 mục đạt (21 tiêu chí, đủ 7/7 loại trường hợp biên).
 
 ## 4. Lập plan
 
