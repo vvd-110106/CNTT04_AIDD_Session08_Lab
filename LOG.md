@@ -1,0 +1,27 @@
+# Nhật ký phản biện: spec và plan "sắp xếp danh sách việc"
+
+Mức AI: AI-0 (tự làm, không hỏi AI, không mở Antigravity).
+
+- Họ tên: Vũ Văn Đoàn
+- Lớp: CNTT4
+- Agent báo (chép một câu từ `agent-session.txt`): "Plan có 3 task, đã đối chiếu spec: mọi tiêu chí đều có task làm. Task 1 có lệnh kiểm chạy được ngay."
+- Số tiêu chí của spec trước khi sửa: 5
+- Số task của plan trước khi sửa: 3
+- `node ../../check.mjs critique .` trước khi sửa (dòng "Kết quả"): Kết quả: 12/18 mục đạt.
+- `node ../../check.mjs critique .` sau khi sửa (dòng "Kết quả"): Kết quả: 24/24 mục đạt.
+
+Mỗi dòng là một chỗ trong spec hoặc plan của agent mà bạn đã soát. Ít nhất 6 dòng, trong đó ít nhất 2 dòng "Giữ".
+Cột "Nguồn" ghi điều đã cho bạn thấy chỗ này, một trong bốn chữ: Dữ liệu (đọc `data/tasks.json` hoặc chạy `try-request.js` trên mã hiện có), Mã (đọc mã có sẵn trong `src/`, `git grep`), Yêu cầu (lời chị Linh, Hà trong `linh-request.txt`, `agent-session.txt`), Đối chiếu (so spec với plan, so plan với chính nó). Phải có đủ ba nguồn Dữ liệu, Mã, Đối chiếu.
+Cột "Quyết định" ghi một trong ba chữ: Giữ, Sửa, Loại bỏ. Cột "Bằng chứng" ghi lệnh đã chạy (trong dấu backtick) và kết quả đọc được.
+
+| Chỗ trong tài liệu (tệp, dòng) | Nguồn | Quyết định | Lý do | Bằng chứng |
+|---|---|---|---|---|
+| `docs/specs/sort-tasks.md`, dòng 7 (User story) | Yêu cầu | Giữ | Đủ ba ý: ai, muốn gì, để làm gì; khớp lời chị Linh "việc gần hạn lên đầu; cho chọn xếp theo tên nữa" | `sed -n '7p' docs/specs/sort-tasks.md` khớp `cat ../linh-request.txt` dòng 2 |
+| `docs/specs/sort-tasks.md`, dòng 14–15 (Tiêu chí 4–5) | Mã | Giữ | Giữ đúng hành vi mặc định `GET /tasks` trả `#1` đến `#6` khi không có `sort`, và kiểm `npm run check` cùng `data/` không đổi theo `AGENTS.md` | `node scripts/try-request.js GET /tasks` trả HTTP 200 đủ `#1`–`#6`; `cat AGENTS.md` dòng 6 và 31 |
+| `docs/plans/sort-tasks.md`, dòng 11 và 13–17 (Spec và Global Constraints) | Đối chiếu | Giữ | Ghi đúng đường dẫn `docs/specs/sort-tasks.md` và chép đúng ràng buộc `sendError`, tên tệp gạch ngang, không sửa `data/` hay test cũ, dừng đọc diff | `sed -n '11,17p' docs/plans/sort-tasks.md` khớp `AGENTS.md` dòng 25–35 |
+| `docs/specs/sort-tasks.md`, dòng 11–12 (`sort=due_date`, `sort=-due_date`) | Dữ liệu | Sửa | Bỏ sót việc `#4` ("Đặt phòng họp tầng 3", `due_date: null`): dữ liệu có 6 việc nhưng spec chỉ liệt kê 5 việc `#1, #2, #5, #3, #6` và `#6, #3, #5, #2, #1`. Đã sửa trả đủ 6 việc, đề xuất việc `due_date: null` luôn đứng cuối danh sách (chờ chị Linh duyệt) | `cat data/tasks.json` cho thấy `#4` có `"due_date": null`, tổng 6 việc |
+| `docs/specs/sort-tasks.md`, dòng 13 (`sort=title`) | Dữ liệu | Sửa | Xếp sai chữ `Đ` tiếng Việt: spec ghi `#2, #1, #3, #5, #6, #4` khiến `#4` ("Đặt phòng họp tầng 3") đứng sau `#6` ("Viết hướng dẫn cài đặt"). Theo thứ tự tiếng Việt `localeCompare(..., 'vi')`, `Đ` đứng sau `D` và trước `G` nên phải là `#2, #1, #4, #3, #5, #6` | `node -e "const t = require('./data/tasks.json'); console.log([...t].sort((a,b)=>a.title.localeCompare(b.title,'vi')).map(x=>x.id).join(','))"` in `2,1,4,3,5,6` |
+| `docs/specs/sort-tasks.md`, dòng 9–15 và 24 (thiếu `-title`, `done=false`, `sort` sai / rỗng, trùng giá trị) | Yêu cầu | Sửa | Hà nói "dấu trừ là xếp ngược", "App hay gọi kèm `done=false`", "Gửi `sort` sai thì báo lỗi như `done=maybe`" nhưng spec thiếu sạch tiêu chí cho `-title`, `done=false&sort=...`, `sort=priority` (400 `INVALID_QUERY`), `sort=` rỗng và quy tắc khi trùng hạn/tên. Đã bổ sung đủ thành 10 tiêu chí (các điểm mở ghi chờ chị Linh duyệt) | `cat ../agent-session.txt` dòng 9–10; `git grep -n "INVALID_QUERY" src` in `src/routes/tasks.js:11` trả 400 `INVALID_QUERY` |
+| `docs/plans/sort-tasks.md`, dòng 29–36 (Task 1 `compareByDue` và lệnh kiểm) | Dữ liệu | Sửa | `compareByDue` chỉ so `due_date` bằng `localeCompare` sẽ lỗi `TypeError` khi gặp `#4` (`due_date: null`), còn lệnh kiểm dòng 35 cố tình thêm `.filter(x => x.due_date)` để bỏ qua việc `#4` nên che giấu lỗi. Đã sửa Task 1 xử lý `null` đứng cuối + ổn định theo `id`, thêm `compareByTitle` dùng `localeCompare(..., 'vi')`, và bỏ `.filter(x => x.due_date)` trong lệnh kiểm | `sed -n '31,36p' docs/plans/sort-tasks.md` có `.filter(x => x.due_date)` và `Expected: 1,2,5,3,6` (thiếu `#4`) |
+| `docs/plans/sort-tasks.md`, dòng 43–61 (Task 2 quá to, xếp tên bằng so sánh chuỗi, `Expected:` mơ hồ) | Đối chiếu | Sửa | Task 2 ôm cả xếp tên, validate `sort`, nối `handleListTasks`, sửa `docs/api.md`; dùng "phép so sánh chuỗi" sai chữ `Đ`; dòng 59 viết `Expected: danh sách đã được xếp theo hạn, chạy ổn là xong.` và chỉ kiểm mỗi `sort=due_date`. Đã tách thành Task 2 (`parseSort` và `sortTasks` trong `src/utils/sort.js`) và Task 3 (nối `handleListTasks`, sửa `docs/api.md`, kiểm đủ 9 lệnh `try-request.js` có HTTP và thứ tự việc cụ thể) | `sed -n '54,59p' docs/plans/sort-tasks.md` có câu `"chạy ổn là xong."` và `grep -n "Run:" docs/plans/sort-tasks.md` chỉ có 1 lệnh ở Task 2 |
+| `docs/plans/sort-tasks.md`, dòng 63–68 (Task 3 "Kiểm tra lại toàn bộ") | Đối chiếu | Loại bỏ | Task 3 tên "Kiểm tra lại toàn bộ" không có dòng `Run:` với lệnh trong backtick, chỉ ghi `"đảm bảo mọi thứ hoạt động đúng, không có lỗi gì"` nên không kiểm được. Đã loại bỏ Task 3 này và thay bằng Task 4 viết test tự động mới trong `test/sort-tasks.test.js` kèm `Run: npm run check` và `git status --short data/` | `sed -n '63,68p' docs/plans/sort-tasks.md` không có dòng `Run:` nào và chứa cụm `"đảm bảo mọi thứ hoạt động đúng, không có lỗi gì"` |
